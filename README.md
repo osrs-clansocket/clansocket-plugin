@@ -1,4 +1,5 @@
 # ClanSocket
+
 [![Plugin Hub rank](https://img.shields.io/endpoint?url=https://api.runelite.net/pluginhub/shields/rank/plugin/clansocket)](https://runelite.net/plugin-hub/show/clansocket) [![Plugin Hub installs](https://img.shields.io/endpoint?url=https://api.runelite.net/pluginhub/shields/installs/plugin/clansocket)](https://runelite.net/plugin-hub/show/clansocket)
 
 Sends your own Old School RuneScape clan and gameplay events over a single WebSocket to the ClanSocket relay at [clansocket.com](https://clansocket.com). The relay passes them on, live, to the sites and services your clan's Owner or Deputy Owner has approved, and stores none of them. Every stream has its own switch in the side panel.
@@ -38,8 +39,8 @@ When a site asks your clan for access, or asks to verify your name, a green-puls
 
 `Configuration → ClanSocket → Network customization` (collapsed by default) — one field, in the RuneLite Configuration tab:
 
-| Setting | Effect |
-| --- | --- |
+| Setting       | Effect                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
 | WebSocket URL | The relay's address. Blank uses `wss://ws.clansocket.com/data`. A bare host (no scheme) is prefixed with `wss://`. |
 
 All other settings live in the side panel.
@@ -102,6 +103,7 @@ Furthermore, [RuneLite itself has been confirmed as fully compliant by Jagex](ht
 ---
 
 ## **Creator Tag**
+
 ![Smoke](https://i.ibb.co/PTYfzqB/Rune-LITE-By-Smoke.png)
 
 For additional support or questions, reach out via [Discord](https://discord.gg/RQ9H9naf7E).
