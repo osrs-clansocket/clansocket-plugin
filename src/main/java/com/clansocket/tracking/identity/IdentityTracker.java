@@ -47,16 +47,22 @@ public class IdentityTracker extends AbstractStateTracker
 	@Override
 	protected void onLoggedIn()
 	{
+		sessionStart();
 		if (phase != Phase.AWAITING_LOGIN)
 		{
 			return;
 		}
 		phase = Phase.WARMUP;
 		warmup.reset();
+	}
+
+	private String sessionStart()
+	{
 		if (sessionStartIso == null)
 		{
 			sessionStartIso = Instant.now().toString();
 		}
+		return sessionStartIso;
 	}
 
 	@Override
@@ -106,7 +112,7 @@ public class IdentityTracker extends AbstractStateTracker
 		{
 			return;
 		}
-		sessionReminderSent = emitter.emit(local, sessionStartIso, sessionReminderSent, clan);
+		sessionReminderSent = emitter.emit(local, sessionStart(), sessionReminderSent, clan);
 		phase = Phase.ACTIVE;
 		reassert.reset();
 	}
@@ -128,7 +134,7 @@ public class IdentityTracker extends AbstractStateTracker
 			return;
 		}
 		reassert.reset();
-		sessionReminderSent = emitter.emit(local, sessionStartIso, sessionReminderSent, clan);
+		sessionReminderSent = emitter.emit(local, sessionStart(), sessionReminderSent, clan);
 	}
 
 	@Subscribe
