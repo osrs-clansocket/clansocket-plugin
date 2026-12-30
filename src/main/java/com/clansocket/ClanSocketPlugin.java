@@ -1,4 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Smoke (Smoked today) <https://github.com/Varietyz>
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 package com.clansocket;
+
+import java.io.IOException;
 
 import javax.inject.Inject;
 
@@ -11,28 +17,36 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
-import com.clansocket.chat.GameChatEmitter;
-import com.clansocket.config.ConfigEventBridge;
-import com.clansocket.panel.PanelLifecycle;
-import com.clansocket.protocol.common.Payload;
-import com.clansocket.transport.LifecycleListeners;
+import com.clansocket.presentation.emitters.ChatEmitter;
+import com.clansocket.runtime.listeners.SettingListener;
+import com.clansocket.runtime.lifecycle.PanelLifecycle;
+import com.clansocket.core.types.MessageTypes;
+import com.clansocket.runtime.registries.ConnectionRegistry;
 import com.google.inject.Provides;
 
 import lombok.extern.slf4j.Slf4j;
+import com.clansocket.runtime.adapters.SocketAdapter;
+import com.clansocket.core.constants.PresetConstants;
+import com.clansocket.core.constants.SocketConstants;
+import com.clansocket.core.config.SocketConfig;
+import com.clansocket.core.resolvers.ServerResolver;
+import com.clansocket.runtime.registries.GameRegistry;
+import com.clansocket.runtime.storage.PresetStorage;
 
 @Slf4j
-@PluginDescriptor(name = "ClanSocket", description = "Streams realtime clan + gameplay telemetry over WebSocket.", tags = {
-        "clan", "telemetry", "tracker", "dashboard", "websocket", "chat"})
+@PluginDescriptor(name = "ClanSocket", description = "Streams your realtime gameplay to services you or your clan approve. No clan needed.", tags = {
+        "clan", "telemetry", "tracker", "dashboard", "websocket",
+        "chat"}, internalName = PresetConstants.CLANSOCKET_DIR_NAME, legacyDataDirectory = PresetConstants.CLANSOCKET_DIR_NAME)
 public class ClanSocketPlugin extends Plugin
 {
 	@Inject
-	private ClanSocketConfig config;
+	private SocketConfig config;
 	@Inject
-	private ClanSocket socket;
+	private SocketAdapter socket;
 	@Inject
-	private CSTrackerRegistry trackers;
+	private GameRegistry trackers;
 	@Inject
-	private GameChatEmitter chatEmitter;
+	private ChatEmitter chatEmitter;
 	@Inject
 	private EventBus eventBus;
 	@Inject
@@ -40,9 +54,11 @@ public class ClanSocketPlugin extends Plugin
 	@Inject
 	private PanelLifecycle panelLifecycle;
 	@Inject
-	private ConfigEventBridge configEventBridge;
+	private SettingListener configEventBridge;
 	@Inject
-	private LifecycleListeners listeners;
+	private ConnectionRegistry listeners;
+	@Inject
+	private PresetStorage presets;
 
 	@Override
 	protected void startUp()
@@ -52,15 +68,27 @@ public class ClanSocketPlugin extends Plugin
 		eventBus.register(configEventBridge);
 		listeners.setOnOpenListener(() ->
 		{
-			socket.send(new Payload("hello", "protocolVersion", ClanSocketConstants.PROTOCOL_VERSION, "token", null));
+			socket.send(new MessageTypes("hello", "protocolVersion", SocketConstants.PROTOCOL_VERSION, "token", null));
 			clientThread.invokeLater(trackers::broadcastResetForReconnect);
 		});
 		listeners.setOnReidentifyListener(() -> clientThread.invokeLater(trackers::broadcastResetForReconnect));
+		openPresets();
 		panelLifecycle.install();
 		chatEmitter.pluginEnabled();
-		final String url = CSConfigResolver.serverWsUrl(config);
-		log.info("ClanSocket WS attempting connection to: '{}'", url);
-		socket.tryConnect(url);
+		final String url = ServerResolver.serverWsUrl(config.serverWsUrl());
+		log.info("ClanSocket WS connects to '{}' once a player is in the game", url);
+		socket.aimAt(url);
+	}
+
+	private void openPresets()
+	{
+		try
+		{
+			presets.open(getPluginDirectory());
+		} catch (final IOException ex)
+		{
+			log.warn(PresetConstants.LOG_NO_FOLDER, ex);
+		}
 	}
 
 	@Override
@@ -85,8 +113,8 @@ public class ClanSocketPlugin extends Plugin
 	}
 
 	@Provides
-	ClanSocketConfig provideConfig(final ConfigManager mgr)
+	SocketConfig provideConfig(final ConfigManager mgr)
 	{
-		return mgr.getConfig(ClanSocketConfig.class);
+		return mgr.getConfig(SocketConfig.class);
 	}
 }

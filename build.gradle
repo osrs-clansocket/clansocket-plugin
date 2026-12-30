@@ -42,6 +42,11 @@ tasks.register('run', JavaExec) {
 	args "--developer-mode", "--debug"
 }
 
+tasks.register('trial', JavaExec) {
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.clansocket.presentation.views.ConsumerViewFixture'
+}
+
 tasks.register('shadowJar', Jar) {
 	dependsOn configurations.testRuntimeClasspath
 	manifest {

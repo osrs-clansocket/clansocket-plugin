@@ -1,3 +1,7 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Smoke (Smoked today) <https://github.com/Varietyz>
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
 package com.clansocket;
 
 import net.runelite.client.RuneLite;
@@ -8,7 +12,6 @@ public final class ClanSocketPluginTest
 	private ClanSocketPluginTest() {
 	}
 
-	@SuppressWarnings({"unchecked", "varargs"})
 	public static void main(final String[] args) throws Exception
 	{
 		ExternalPluginManager.loadBuiltin(ClanSocketPlugin.class);
