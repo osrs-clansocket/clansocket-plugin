@@ -154,7 +154,7 @@ public class BatchScheduler
 			listApprovals(open);
 		}
 		final Object frame = drained == open ? queue.frame(payload) : queue.frameAhead(payload);
-		if (!writer.write(open, frame) && frame == payload)
+		if (!writer.write(open, frame) && !BatchRule.isBatch(payload))
 		{
 			retain(payload);
 		}
