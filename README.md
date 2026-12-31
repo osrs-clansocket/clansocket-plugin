@@ -11,8 +11,7 @@ Your events reach a site only after you or your clan approved it with an in-game
 ### **Setup**
 
 1. Install **ClanSocket** from the Plugin Hub (`Configure` → `Plugin Hub` → search "ClanSocket").
-2. Enable the plugin.
-3. Log into RuneScape. A character with no clan works as well.
+2. Log into RuneScape. A character with no clan works as well.
 
 A site that uses ClanSocket asks through a prompt in the side panel. It can ask you for your own data, and only you confirm that. It can ask your clan for access, and your Owner or Deputy Owner confirms it. See the [Claim your clan](https://github.com/osrs-clansocket/clansocket-plugin/wiki/Claim-Your-Clan) wiki page. The sites built on the relay are listed at [clansocket.com](https://clansocket.com/#consumers).
 
@@ -20,7 +19,7 @@ A site that uses ClanSocket asks through a prompt in the side panel. It can ask 
 
 ### **Side Panel**
 
-The plugin adds a side panel to the RuneLite right-rail. The panel is the primary UI for everything except the WebSocket endpoint (which lives in the RuneLite Configuration tab).
+The plugin adds a side panel to the RuneLite right-rail.
 
 ![The ClanSocket side panel with the status Online, the clan name, the preset slots and one card for each stream](https://github.com/osrs-clansocket/clansocket-plugin/wiki/screenshots/plugin-active.png)
 
@@ -32,7 +31,7 @@ The plugin adds a side panel to the RuneLite right-rail. The panel is the primar
 
 When a site asks for your own data, asks your clan for access, or asks to verify your name, a green-pulsing banner appears above the cards with confirm and reject buttons and a countdown. A rejected or unanswered request gives nothing away.
 
-Example of a request, with an invented site and name:
+A request for your own data reads:
 
 > **My Tracker** asks for your own live data as '**Zezima**'. It then receives each stream you leave on, for 180 days. Clan chat and your clan's member list stay out. You can stop it here at any time.
 
@@ -88,13 +87,13 @@ The full list with each event's fields is at [clansocket.com](https://clansocket
 
 Five layers of control:
 
-- **A toggle per stream** in the side panel: click any card to disable its stream.
+- **A toggle per stream** in the side panel: click any card to disable its stream. Events already queued for transmission are still sent.
 - **Explicit consent** dialogs on Location re-enable and on the Manual → Clan mode switch.
-- **Your own approvals.** A site you approve receives the streams you leave on for 180 days, and never your clan's chat or member list. STOP in the panel ends it at any time. RuneLite saves the list with your character on this computer. Signed in to a RuneLite account, it follows you to another one.
+- **Your own approvals.** A site you approve receives the streams you leave on for 180 days, without your clan's chat, member list or rank titles. Your identity is included, and it names your clan, rank and join date. STOP in the panel ends it at any time. RuneLite saves the list with your character on this computer. Signed in to a RuneLite account, it follows you to another one.
 - **A prompt for each data request.** A site you or your clan approved can ask for your data, also of a stream you turned off. The prompt names the streams and the time, at most 5 minutes. Nothing leaves for it until you confirm, and STOP in the panel ends it.
 - **No storage at the relay.** The relay passes events through memory and keeps none of them. It collects the answer to a data request in memory until that request ends. A site you or your clan approved holds what it received, under its own privacy policy: ask that site to see, export or delete your data.
 
-Location streams your real-time position (x, y, plane, region, area) to the sites you or your clan approved while you are logged in. The explicit YES/NO consent dialog fires when you select the Location card to turn it back on. Location stays off while the dialog is open and turns on only after YES. In Clan mode the same dialog appears when your clan's settings turn Location on. A preset you load yourself turns Location on without a dialog. On a fresh install no dialog appears; Location streams from the moment you log in. To gate this before any coords leave your client, toggle Location off from the panel right after install and re-enable when you are ready.
+Location streams your real-time position to the sites you or your clan approved while you are logged in. The explicit YES/NO consent dialog fires when you select the Location card to turn it back on. Location stays off while the dialog is open and turns on only after YES. In Clan mode the same dialog appears when your clan's settings turn Location on. A preset you load yourself turns Location on without a dialog. On a fresh install no dialog appears; Location streams from the moment you log in. To gate this before any coords leave your client, toggle Location off from the panel right after install and re-enable when you are ready.
 
 For the full privacy model, see [Privacy overview](https://github.com/osrs-clansocket/clansocket-plugin/wiki/Privacy-Overview) and [Data rights](https://github.com/osrs-clansocket/clansocket-plugin/wiki/Data-Rights) in the wiki, and the relay's policy at [clansocket.com](https://clansocket.com/#privacy).
 
