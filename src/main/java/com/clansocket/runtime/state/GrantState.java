@@ -18,6 +18,7 @@ import javax.inject.Singleton;
 
 import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.core.registries.SwitchRegistry;
+import com.clansocket.core.types.MessageTypes;
 import com.clansocket.runtime.emitters.StateEmitter;
 
 import lombok.Value;
@@ -42,6 +43,7 @@ public class GrantState
 		List<Map<String, Object>> items;
 	}
 
+	private static final String PART = ":";
 	private final Object lock = new Object();
 	private final StateEmitter changes = new StateEmitter();
 	private final Set<String> delivered = new HashSet<>();
@@ -72,7 +74,8 @@ public class GrantState
 	{
 		synchronized (lock)
 		{
-			if (!coversLocked(gate, nowMs))
+			final String part = partOf(gate, event);
+			if (!coversLocked(gate, nowMs) || current.isSnapshot() && delivered.contains(part))
 			{
 				return false;
 			}
@@ -81,7 +84,7 @@ public class GrantState
 			item.put(SocketConstants.WS_FIELD_EVENT, event);
 			items.add(item);
 			itemsRequestId = current.getRequestId();
-			delivered.add(gate.configKey());
+			delivered.add(part);
 			return true;
 		}
 	}
@@ -106,6 +109,14 @@ public class GrantState
 		{
 			expireLocked(nowMs);
 			return Optional.ofNullable(current);
+		}
+	}
+
+	public boolean holds(final long requestId)
+	{
+		synchronized (lock)
+		{
+			return current != null && current.getRequestId() == requestId;
 		}
 	}
 
@@ -150,6 +161,24 @@ public class GrantState
 			return false;
 		}
 		return !current.isSnapshot() || !delivered.contains(gate.configKey());
+	}
+
+	static String partOf(final SwitchRegistry gate, final Object event)
+	{
+		if (!(event instanceof MessageTypes))
+		{
+			return gate.configKey();
+		}
+		final MessageTypes typed = (MessageTypes) event;
+		if (SocketConstants.EVENT_CONTAINER.equals(typed.type()))
+		{
+			return gate.configKey() + PART + typed.get(SocketConstants.FIELD_CONTAINER_LABEL);
+		}
+		if (typed.type() != null && typed.type().startsWith(SocketConstants.EVENT_COMBAT_ACHIEVEMENTS_PREFIX))
+		{
+			return gate.configKey() + PART + typed.type();
+		}
+		return gate.configKey();
 	}
 
 	private void expireLocked(final long nowMs)

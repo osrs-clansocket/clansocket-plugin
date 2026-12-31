@@ -17,7 +17,6 @@ import com.clansocket.runtime.adapters.SocketAdapter;
 import com.clansocket.runtime.coordinators.ConsentCoordinator;
 import com.clansocket.runtime.registries.ConnectionRegistry;
 import com.clansocket.runtime.state.ConnectionState;
-import com.clansocket.runtime.state.ConsumerState;
 import com.clansocket.runtime.state.SessionState;
 import com.clansocket.runtime.writers.PresetWriter;
 import com.google.gson.Gson;
@@ -47,8 +46,6 @@ public class MessageListener
 	private PresetConverter presets;
 	@Inject
 	private SocketConfig config;
-	@Inject
-	private ConsumerState consumers;
 	@Inject
 	private Gson gson;
 
@@ -88,17 +85,7 @@ public class MessageListener
 		} else if (SocketConstants.WS_TYPE_CLAN_CONFIG_PUSH.equals(type))
 		{
 			handleClanConfig(obj);
-		} else if (SocketConstants.WS_TYPE_PLAYER_GRANT.equals(type))
-		{
-			handlePlayerGrant(obj);
 		}
-	}
-
-	private void handlePlayerGrant(final JsonObject obj)
-	{
-		consumers.add(new ConsumerState.Service(JsonReader.text(obj, SocketConstants.WS_FIELD_GRANT_ID),
-		        JsonReader.text(obj, SocketConstants.WS_FIELD_REQUESTING_DISPLAY_NAME),
-		        JsonReader.number(obj, SocketConstants.WS_FIELD_EXPIRES_AT)));
 	}
 
 	private static boolean tryAnswer(final SocketAdapter socket, final WebSocket webSocket, final String type,

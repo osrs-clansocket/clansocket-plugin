@@ -9,12 +9,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import net.runelite.api.gameval.SpriteID;
 
 import com.clansocket.core.config.SocketConfig;
+import com.clansocket.core.constants.SocketConstants;
 
 public final class SwitchRegistry
 {
@@ -72,6 +74,8 @@ public final class SwitchRegistry
 	        "streamFarming", SpriteID.Staticons2.FARMING, "farming_patch");
 
 	public static final List<SwitchRegistry> ALL = List.copyOf(DECLARED);
+	private static final Set<String> UNSWITCHED = Set.of(SocketConstants.EVENT_IDENTITY,
+	        SocketConstants.EVENT_LOGIN_STATE, SocketConstants.EVENT_CLAN_ROSTER, SocketConstants.EVENT_CLAN_TITLES);
 	private static final Map<String, SwitchRegistry> BY_CONFIG_KEY = ALL.stream()
 	        .collect(Collectors.toMap(SwitchRegistry::configKey, Function.identity()));
 	private static final Map<String, SwitchRegistry> BY_MESSAGE = byMessages();
@@ -107,6 +111,11 @@ public final class SwitchRegistry
 	public static Optional<SwitchRegistry> byMessage(final String type)
 	{
 		return Optional.ofNullable(BY_MESSAGE.get(type));
+	}
+
+	public static boolean declares(final String type)
+	{
+		return BY_MESSAGE.containsKey(type) || UNSWITCHED.contains(type);
 	}
 
 	public static Optional<SwitchRegistry> byConfigKey(final String key)

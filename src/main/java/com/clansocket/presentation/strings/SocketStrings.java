@@ -17,15 +17,15 @@ public final class SocketStrings
 	        + "You can turn this off any time in the plugin config.\n\n" + "Enable Location sharing?";
 
 	public static final String CONSENT_TITLE_CLAN_MODE = "ClanSocket: hand config to clan managers?";
-	public static final String CONSENT_BODY_CLAN_MODE = "Switching to Clan mode lets your clan managers push ClanSocket settings to your plugin "
-	        + "from the clansocket.com dashboard.\n\n"
+	public static final String CONSENT_BODY_CLAN_MODE = "Switching to Clan mode lets the services your clan approved push ClanSocket settings "
+	        + "to your plugin.\n\n"
 	        + "Your slot presets stay saved but become read-only while Clan mode is active. "
 	        + "Switch back to Manual any time to take control again. Clan mode ends when you leave this clan.\n\n" + "Hand config to clan managers?";
 
 	public static final Map<String, String> CLAN_REMINDER_MSG_BY_REASON = Map.of(SocketConstants.REASON_NOT_REGISTERED,
-	        "Clan '%s' is not registered on ClanSocket. Owner or deputy must register at clansocket.com to enable telemetry.",
+	        "Clan '%s' has not approved this service. Its Owner or a Deputy Owner approves it in game when the service asks.",
 	        SocketConstants.REASON_NOT_MEMBER,
-	        "ClanSocket cant verify your membership in '%s'. Ask a clan owner to refresh the roster on the dashboard.");
+	        "This service cannot confirm your membership of '%s' yet.");
 
 	public static final Map<String, String[]> CONSENT_COPY = Map.of(SocketConstants.CONFIG_KEY_STREAM_LOCATION,
 	        new String[]{CONSENT_TITLE_LOCATION, CONSENT_BODY_LOCATION}, SocketConstants.CONFIG_KEY_MODE,

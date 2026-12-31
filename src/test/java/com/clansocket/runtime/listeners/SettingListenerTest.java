@@ -5,11 +5,11 @@
 package com.clansocket.runtime.listeners;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 
 import org.junit.Before;
@@ -19,27 +19,16 @@ import com.clansocket.core.config.SocketConfig;
 import com.clansocket.core.constants.PresetConstants;
 import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.core.types.PresetTypes;
-import com.clansocket.presentation.views.ConsentView;
-import com.clansocket.presentation.views.PanelView;
-import com.clansocket.runtime.observers.GameObserverFixture;
-import com.clansocket.runtime.resolvers.ItemResolver;
-import com.clansocket.runtime.resolvers.ItemResolverFixture;
-import com.clansocket.runtime.resolvers.KillResolver;
+import com.clansocket.runtime.adapters.SocketAdapter;
 import com.clansocket.runtime.state.ClanState;
-import com.clansocket.runtime.state.MeterState;
+import com.clansocket.runtime.state.ConsumerState;
 import com.clansocket.runtime.storage.SettingStorageFixture;
 import com.clansocket.runtime.writers.PresetWriter;
 import com.google.gson.JsonPrimitive;
-import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.name.Names;
 
-import net.runelite.api.Client;
-import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
-import okhttp3.HttpUrl;
-import okhttp3.OkHttpClient;
 
 public class SettingListenerTest
 {
@@ -63,7 +52,7 @@ public class SettingListenerTest
 	public void starts() throws Exception
 	{
 		settings = SettingStorageFixture.storing(events);
-		parts = parts();
+		parts = SettingListenerFixture.parts(events, settings, questions);
 		sets(LOCATION, OFF);
 		sets(EFFECTS, ON);
 		sets(MODE, MANUAL);
@@ -141,6 +130,16 @@ public class SettingListenerTest
 		assertEquals(0, questions.size());
 	}
 
+	@Test
+	public void anApprovalGivenThroughOneRelayIsNotNamedToAnother()
+	{
+		final ConsumerState consumers = parts.getInstance(ConsumerState.class);
+		consumers.add(new ConsumerState.Service("g-1", "A Site", Long.MAX_VALUE));
+		sets(SocketConstants.CONFIG_KEY_SERVER_WS_URL, "wss://another.relay.invalid/ws");
+		assertNotNull(parts.getInstance(SocketAdapter.class).getEndpoint());
+		assertEquals(List.of(), consumers.grantIds());
+	}
+
 	private void isIn(final String clan, final boolean isLasting)
 	{
 		parts.getInstance(ClanState.class).tell(clan, isLasting);
@@ -200,51 +199,5 @@ public class SettingListenerTest
 	private String reads(final String key)
 	{
 		return settings.getConfiguration(SocketConstants.CONFIG_GROUP, key);
-	}
-
-	private Object setting(final String name, final Class<?> type)
-	{
-		if (type == SocketConfig.ConfigMode.class)
-		{
-			return SocketConfig.ConfigMode.valueOf(reads(MODE));
-		}
-		return type == boolean.class ? !OFF.equals(reads(name)) : null;
-	}
-
-	private Injector parts()
-	{
-		return Guice.createInjector(binder ->
-		{
-			binder.bind(Client.class).toInstance(GameObserverFixture.standsIn(Client.class,
-			        (proxy, method, arguments) -> null));
-			binder.bind(SocketConfig.class).toInstance(GameObserverFixture.standsIn(SocketConfig.class,
-			        (proxy, method, arguments) -> setting(method.getName(), method.getReturnType())));
-			binder.bind(EventBus.class).toInstance(events);
-			binder.bind(ConfigManager.class).toInstance(settings);
-			binder.bind(PanelView.class).toProvider(() -> null);
-			binder.bind(ConsentView.class).toInstance(new ConsentView()
-			{
-				@Override
-				public void confirm(final String title, final String body, final Consumer<Boolean> callback)
-				{
-					questions.add(callback);
-				}
-			});
-			binder.bind(OkHttpClient.class).toInstance(new OkHttpClient());
-			binder.bind(HttpUrl.class).annotatedWith(Names.named("runelite.api.base"))
-			        .toInstance(HttpUrl.get("http://127.0.0.1/"));
-			binder.bind(ScheduledExecutorService.class).toInstance(GameObserverFixture.standsIn(
-			        ScheduledExecutorService.class, (proxy, method, arguments) -> null));
-			binder.bind(MeterState.class).toInstance(new MeterState(null));
-			binder.bind(ItemResolver.class).toInstance(ItemResolverFixture.naming(id -> null));
-			binder.bind(KillResolver.class).toProvider(() -> new KillResolver());
-			binder.bind(ClientThread.class).toInstance(new ClientThread()
-			{
-				@Override
-				public void invokeLater(final Runnable work)
-				{
-				}
-			});
-		});
 	}
 }

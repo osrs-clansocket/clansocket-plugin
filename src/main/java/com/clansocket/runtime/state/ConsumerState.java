@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.runtime.emitters.StateEmitter;
 
 import lombok.Value;
@@ -27,6 +28,25 @@ public class ConsumerState
 		String grantId;
 		String name;
 		long expiresAtMs;
+		String relay;
+
+		public Service(final String grantId, final String name, final long expiresAtMs)
+		{
+			this(grantId, name, expiresAtMs, null);
+		}
+
+		public Service(final String grantId, final String name, final long expiresAtMs, final String relay)
+		{
+			this.grantId = grantId;
+			this.name = name;
+			this.expiresAtMs = expiresAtMs;
+			this.relay = relay;
+		}
+
+		String issuer()
+		{
+			return relay == null ? SocketConstants.SERVER_URL : relay;
+		}
 	}
 
 	private final StateEmitter changes = new StateEmitter();
@@ -35,6 +55,7 @@ public class ConsumerState
 	private final ClanState clan;
 	private List<Service> held = List.of();
 	private String account;
+	private String relay = SocketConstants.SERVER_URL;
 
 	@Inject
 	public ConsumerState(final ClanState clan) {
@@ -60,7 +81,26 @@ public class ConsumerState
 		return account;
 	}
 
+	public void servedBy(final String next)
+	{
+		synchronized (this)
+		{
+			if (next == null || next.equals(relay))
+			{
+				return;
+			}
+			relay = next;
+		}
+		changes.fire();
+	}
+
 	public synchronized List<Service> services()
+	{
+		return current().stream().filter(service -> service.issuer().equals(relay))
+		        .collect(Collectors.toUnmodifiableList());
+	}
+
+	private List<Service> current()
 	{
 		final long now = System.currentTimeMillis();
 		held = held.stream().filter(service -> service.getExpiresAtMs() > now)
@@ -78,7 +118,10 @@ public class ConsumerState
 		synchronized (this)
 		{
 			final List<Service> next = without(service.getGrantId());
-			next.add(service);
+			final boolean elsewhere = service.getRelay() == null && !SocketConstants.SERVER_URL.equals(relay);
+			next.add(elsewhere
+			        ? new Service(service.getGrantId(), service.getName(), service.getExpiresAtMs(), relay)
+			        : service);
 			change(next);
 		}
 		changes.fire();
@@ -128,7 +171,7 @@ public class ConsumerState
 
 	private List<Service> without(final String grantId)
 	{
-		final List<Service> kept = new ArrayList<>(services());
+		final List<Service> kept = new ArrayList<>(current());
 		kept.removeIf(service -> service.getGrantId().equals(grantId));
 		return kept;
 	}

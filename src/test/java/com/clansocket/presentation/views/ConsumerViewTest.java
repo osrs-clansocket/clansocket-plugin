@@ -63,9 +63,10 @@ public class ConsumerViewTest
 	{
 		final SocketAdapter socket = plugin.part(SocketAdapter.class);
 		consumers.belongsTo("1");
-		consumers.add(service("g-1", "A Site"));
 		try (ConnectionAdapterFixture relay = new ConnectionAdapterFixture())
 		{
+			socket.aimAt(relay.url());
+			consumers.add(service("g-1", "A Site"));
 			socket.connect(relay.url());
 			relay.join(ARRIVAL_MS);
 			socket.send(new MessageTypes(SocketConstants.WS_TYPE_BATCH, "tick", 0, "events",

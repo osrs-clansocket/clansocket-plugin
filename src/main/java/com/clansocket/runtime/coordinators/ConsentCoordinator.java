@@ -12,6 +12,7 @@ import javax.inject.Singleton;
 
 import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.runtime.state.AccountState;
+import com.clansocket.runtime.state.ConsumerState;
 import com.clansocket.runtime.state.GrantState;
 import com.clansocket.runtime.state.NameState;
 import com.clansocket.core.readers.JsonReader;
@@ -33,6 +34,8 @@ public final class ConsentCoordinator
 	private RequestState data;
 	@Inject
 	private GrantState grant;
+	@Inject
+	private ConsumerState consumers;
 
 	public boolean tryHandle(final String type, final JsonObject obj)
 	{
@@ -49,6 +52,12 @@ public final class ConsentCoordinator
 		if (SocketConstants.WS_TYPE_PLAYER_CONSENT_CANCELLED.equals(type))
 		{
 			account.cancel(getId(obj));
+			return true;
+		}
+		if (SocketConstants.WS_TYPE_PLAYER_GRANT.equals(type))
+		{
+			consumers.add(new ConsumerState.Service(JsonReader.text(obj, SocketConstants.WS_FIELD_GRANT_ID),
+			        getDisplayName(obj), getExpiresAt(obj)));
 			return true;
 		}
 		return false;

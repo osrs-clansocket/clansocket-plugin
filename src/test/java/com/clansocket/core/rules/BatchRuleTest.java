@@ -86,6 +86,16 @@ public class BatchRuleTest
 	}
 
 	@Test
+	public void theWarningCountsTheBytesTheRelayCountsAndNoCharacters()
+	{
+		final int bytesEach = 3;
+		final int characters = SocketConstants.PAYLOAD_WARN_BYTES / bytesEach + 1;
+		assertTrue(BatchRule.nearsTheLimit("\u20ac".repeat(characters)));
+		assertFalse(BatchRule.nearsTheLimit("a".repeat(characters)));
+		assertFalse(BatchRule.nearsTheLimit("a".repeat(SocketConstants.PAYLOAD_WARN_BYTES)));
+	}
+
+	@Test
 	public void aBatchHoldingAnIdentityPassesTheHeldQueue()
 	{
 		final MessageTypes identity = new MessageTypes(SocketConstants.EVENT_IDENTITY, "rsn", "a");

@@ -42,6 +42,24 @@ public class BatchQueueTest
 	}
 
 	@Test
+	public void theRefusedBatchesStayWithinTheCapOfTheQueue()
+	{
+		final BatchQueue queue = new BatchQueue();
+		for (int offered = 0; offered < 2 * SocketConstants.QUEUE_CAP; offered++)
+		{
+			final MessageTypes framed = queue.frame(batch("b" + offered));
+			queue.refuse(((Number) framed.get(SocketConstants.WS_FIELD_SEQ)).longValue());
+		}
+		int held = 0;
+		while (queue.peek() != null)
+		{
+			queue.dropHeld();
+			held++;
+		}
+		assertTrue("held " + held, held <= SocketConstants.QUEUE_CAP);
+	}
+
+	@Test
 	public void aBatchTakesTheNextNumberAndOriginAsItLeaves()
 	{
 		final BatchQueue queue = new BatchQueue();

@@ -40,6 +40,18 @@ public class GrantStateTest
 	}
 
 	@Test
+	public void aSnapshotOfTheInventorySwitchKeepsEachOfItsContainers()
+	{
+		final GrantState grant = new GrantState();
+		grant.start(new GrantState.View(7L, "Clan owner", Arrays.asList("streamInventory"), true, NOW + 60_000L));
+		for (final String container : new String[] {"INVENTORY", "EQUIPMENT", "SEED_VAULT"})
+		{
+			assertTrue(container, grant.offer(SwitchRegistry.INVENTORY,
+			        new MessageTypes("container", "containerLabel", container), NOW));
+		}
+	}
+
+	@Test
 	public void windowKeepsEveryItem()
 	{
 		final GrantState grant = granted(false);

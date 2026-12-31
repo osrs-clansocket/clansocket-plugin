@@ -4,13 +4,11 @@
  */
 package com.clansocket.runtime.writers;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
-import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.core.rules.BatchRule;
 import com.clansocket.core.types.MessageTypes;
 import com.google.gson.Gson;
@@ -38,19 +36,24 @@ public final class BatchWriter
 		return parts;
 	}
 
-	public void write(final WebSocket target, final Object frame)
+	public boolean write(final WebSocket target, final Object frame)
 	{
 		final String json = gson.toJson(frame);
-		if (json.length() > SocketConstants.PAYLOAD_WARN_BYTES)
+		if (BatchRule.nearsTheLimit(json))
 		{
 			log.warn("ClanSocket WS payload {} bytes approaching server cap; risk of server-side rejection",
-			        json.length());
+			        BatchRule.bytes(json));
 		}
-		target.send(json);
+		final boolean sent = target.send(json);
+		if (!sent)
+		{
+			log.debug("ClanSocket WS: frame refused by a closing socket");
+		}
+		return sent;
 	}
 
 	private int bytes(final MessageTypes batch)
 	{
-		return gson.toJson(batch).getBytes(StandardCharsets.UTF_8).length;
+		return BatchRule.bytes(gson.toJson(batch));
 	}
 }

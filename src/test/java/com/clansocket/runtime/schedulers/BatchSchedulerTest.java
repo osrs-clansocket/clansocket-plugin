@@ -36,6 +36,7 @@ public class BatchSchedulerTest
 	        }))).getInstance(BatchScheduler.class);
 	private WebSocket open;
 	private boolean endsAtItsNextSend;
+	private boolean refusesItsNextSend;
 
 	private void settles()
 	{
@@ -56,11 +57,14 @@ public class BatchSchedulerTest
 			final JsonObject frame = GSON.fromJson((String) arguments[0], JsonObject.class);
 			arrived.add(frame.get("name").getAsString() + ":" + frame.get(SocketConstants.WS_FIELD_SEQ) + ":"
 			        + frame.get(SocketConstants.WS_FIELD_ORIGIN));
-			if (endsAtItsNextSend)
+			if (endsAtItsNextSend || refusesItsNextSend)
 			{
+				final boolean refused = refusesItsNextSend;
 				endsAtItsNextSend = false;
+				refusesItsNextSend = false;
 				open = null;
 				scheduler.reopen();
+				return !refused;
 			}
 			return true;
 		});
@@ -110,5 +114,23 @@ public class BatchSchedulerTest
 		confirms(only);
 		sends("level", "level");
 		assertEquals(List.of("identity:1:null", "level:2:1"), arrived);
+	}
+
+	@Test
+	public void aControlMessageTheClosingSocketRefusesLeavesOnTheNextConnection()
+	{
+		final List<String> former = new ArrayList<>();
+		final WebSocket first = opens(former);
+		sends("identity", SocketConstants.EVENT_IDENTITY);
+		confirms(first);
+		refusesItsNextSend = true;
+		scheduler.send(new MessageTypes("consent_response", "name", "answer"), () -> open);
+		settles();
+
+		final List<String> next = new ArrayList<>();
+		final WebSocket second = opens(next);
+		sends("identity", SocketConstants.EVENT_IDENTITY);
+		confirms(second);
+		assertEquals(List.of("identity:1:null", "answer:null:null"), next);
 	}
 }

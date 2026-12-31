@@ -4,9 +4,11 @@
  */
 package com.clansocket.core.rules;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
@@ -23,6 +25,16 @@ public final class BatchRule
 		final List<MessageTypes> found = new ArrayList<>();
 		split(batch, bytes, found);
 		return found;
+	}
+
+	public static int bytes(final String json)
+	{
+		return json.getBytes(StandardCharsets.UTF_8).length;
+	}
+
+	public static boolean nearsTheLimit(final String json)
+	{
+		return bytes(json) > SocketConstants.PAYLOAD_WARN_BYTES;
 	}
 
 	public static boolean isBatch(final Object payload)
@@ -50,6 +62,17 @@ public final class BatchRule
 	public static boolean isTelemetry(final Object payload)
 	{
 		return isBatch(payload) && !identifies(payload) && !logsOut(payload);
+	}
+
+	public static OptionalLong requestOf(final Object payload)
+	{
+		if (!(payload instanceof MessageTypes)
+		        || !SocketConstants.WS_TYPE_DATA_REQUEST_ITEMS.equals(((MessageTypes) payload).type()))
+		{
+			return OptionalLong.empty();
+		}
+		final Object id = ((MessageTypes) payload).get(SocketConstants.WS_FIELD_REQUEST_ID);
+		return id instanceof Number ? OptionalLong.of(((Number) id).longValue()) : OptionalLong.empty();
 	}
 
 	public static boolean listsApprovals(final Object payload)

@@ -89,7 +89,24 @@ public final class BatchQueue
 		batch.remove(SocketConstants.WS_FIELD_RUN);
 		batch.remove(SocketConstants.WS_FIELD_ORIGIN);
 		refused.put(held.ticket, new Held(held.ticket, batch));
+		trim();
 		return true;
+	}
+
+	private void trim()
+	{
+		while (returned.size() + refused.size() > SocketConstants.QUEUE_CAP)
+		{
+			final boolean refusedOlder = !refused.isEmpty()
+			        && (returned.isEmpty() || refused.firstKey() < returned.peekFirst().ticket);
+			if (refusedOlder)
+			{
+				refused.pollFirstEntry();
+			} else
+			{
+				returned.pollFirst();
+			}
+		}
 	}
 
 	public boolean release(final long number)
@@ -102,10 +119,7 @@ public final class BatchQueue
 		sent.descendingMap().values().forEach(returned::addFirst);
 		sent.clear();
 		seq = 0L;
-		while (returned.size() > SocketConstants.QUEUE_CAP)
-		{
-			returned.pollFirst();
-		}
+		trim();
 	}
 
 	public void clear()

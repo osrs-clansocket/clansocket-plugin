@@ -23,8 +23,7 @@ import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.runtime.state.MeterState;
 import com.clansocket.core.registries.SwitchRegistry;
 import com.clansocket.core.types.MessageTypes;
-import com.clansocket.core.rules.BatchRule;
-import com.clansocket.runtime.state.ConsumerState;
+import com.clansocket.runtime.coordinators.ConsumerCoordinator;
 import com.clansocket.runtime.state.GrantState;
 
 @Singleton
@@ -46,12 +45,16 @@ public class MessageBatching
 	@Inject
 	private GrantState grant;
 	@Inject
-	private ConsumerState consumers;
+	private ConsumerCoordinator consumers;
 
 	private final List<MessageTypes> pending = new ArrayList<>();
 
 	public void enqueue(final MessageTypes offered)
 	{
+		if (!SwitchRegistry.declares(offered.type()))
+		{
+			return;
+		}
 		final long now = System.currentTimeMillis();
 		final boolean locationOn = SwitchRegistry.LOCATION.isEnabled(config);
 		final MessageTypes event = located(offered, locationOn);
@@ -64,7 +67,7 @@ public class MessageBatching
 				return;
 			}
 		}
-		if (!BatchRule.namesThePlayer(event) && consumers.isAlone())
+		if (consumers.lacksOne(event))
 		{
 			return;
 		}
@@ -166,10 +169,7 @@ public class MessageBatching
 			toSend = new ArrayList<>(pending);
 			pending.clear();
 		}
-		if (consumers.isAlone())
-		{
-			toSend.removeIf(event -> !BatchRule.namesThePlayer(event));
-		}
+		toSend.removeIf(consumers::lacksOne);
 		if (!toSend.isEmpty())
 		{
 			leave(toSend);

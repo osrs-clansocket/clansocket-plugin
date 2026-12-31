@@ -88,6 +88,11 @@ public final class SocketConstants
 	public static final String WS_TYPE_HELLO = "hello";
 	public static final String EVENT_IDENTITY = "identity";
 	public static final String EVENT_LOGIN_STATE = "login_state";
+	public static final String EVENT_CLAN_ROSTER = "clan_roster";
+	public static final String EVENT_CLAN_TITLES = "clan_titles_snapshot";
+	public static final String EVENT_CONTAINER = "container";
+	public static final String FIELD_CONTAINER_LABEL = "containerLabel";
+	public static final String EVENT_COMBAT_ACHIEVEMENTS_PREFIX = "combat_achievements_";
 	public static final String FIELD_ACCOUNT = "accountHash";
 	public static final String FIELD_STATE = "state";
 	public static final String STATE_LOGGED_OUT = "LOGIN_SCREEN";

@@ -11,12 +11,12 @@ public final class ConsentStrings
 	public static final String REJECT_CONFIRM_TITLE = "ClanSocket";
 
 	public static final String LABEL_TITLE_RSN = "rsn verify request";
-	public static final String REJECT_CONFIRM_MESSAGE_RSN = "Reject this rsn verification? The requester will need to submit a new verify request on clansocket.com.";
-	public static final String FMT_SUBTITLE_RSN = "<html><body style='width:%1$dpx'>%2$s wants to verify rsn '<b>%3$s</b>' on clansocket.com</body></html>";
+	public static final String REJECT_CONFIRM_MESSAGE_RSN = "Reject this rsn verification? The service has to ask again.";
+	public static final String FMT_SUBTITLE_RSN = "<html><body style='width:%1$dpx'>%2$s wants to verify rsn '<b>%3$s</b>'</body></html>";
 
 	public static final String LABEL_TITLE_CLAIM = "clan claim request";
 	public static final String REJECT_CONFIRM_MESSAGE_CLAIM = "Reject this clan claim? The service gets no access to the clan.";
-	public static final String FMT_SUBTITLE_CLAIM = "<html><body style='width:%1$dpx'>%2$s wants to claim clan '<b>%4$s</b>' as rsn '<b>%3$s</b>' on clansocket.com. It then receives the clan's live events for 180 days. The plugin cannot end that earlier.</body></html>";
+	public static final String FMT_SUBTITLE_CLAIM = "<html><body style='width:%1$dpx'>%2$s wants to claim clan '<b>%4$s</b>' as rsn '<b>%3$s</b>'. It then receives the clan's live events for 180 days. The plugin cannot end that earlier.</body></html>";
 
 	public static final String LABEL_TITLE_PLAYER = "your own data";
 	public static final String REJECT_CONFIRM_MESSAGE_PLAYER = "Reject this request? The service gets none of your data.";

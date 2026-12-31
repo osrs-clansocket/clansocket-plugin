@@ -57,8 +57,8 @@ public class ChatEmitterTest
 	public void aReminderKeepsThePluginsColoursAndLosesThoseOfTheClanName()
 	{
 		chat.clanReminder(SocketConstants.REASON_NOT_REGISTERED, "<col=ff0000>Varietyz</col>");
-		assertEquals(Collections.singletonList(BRAND + "Clan 'Varietyz' is not registered on ClanSocket."
-		        + " Owner or deputy must register at clansocket.com to enable telemetry."), lines);
+		assertEquals(Collections.singletonList(BRAND + "Clan 'Varietyz' has not approved this service."
+		        + " Its Owner or a Deputy Owner approves it in game when the service asks."), lines);
 	}
 
 	@Test

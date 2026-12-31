@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -41,7 +39,8 @@ import net.runelite.api.events.GameTick;
 public class MessageSwitchBatchingTest
 {
 	private static final Path SOURCES = Paths.get("src", "main", "java");
-	private static final Pattern BUILT = Pattern.compile("new MessageTypes\\(\\s*\"([a-z_]+)\"");
+	private static final String BUILT = "new MessageTypes(";
+	private static final String QUOTE = "\"";
 	private static final Set<String> UNSWITCHED = Set.of("clan_roster", "clan_titles_snapshot", "hello", "identity",
 	        "login_state");
 
@@ -55,10 +54,14 @@ public class MessageSwitchBatchingTest
 		}
 		for (final Path file : files)
 		{
-			final Matcher found = BUILT.matcher(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
-			while (found.find())
+			final String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+			for (int at = text.indexOf(BUILT); at >= 0; at = text.indexOf(BUILT, at + 1))
 			{
-				types.add(found.group(1));
+				final String type = text.substring(at + BUILT.length()).trim();
+				if (type.startsWith(QUOTE))
+				{
+					types.add(type.substring(1, type.indexOf(QUOTE, 1)));
+				}
 			}
 		}
 		return types;

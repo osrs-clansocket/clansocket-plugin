@@ -21,7 +21,7 @@ A site that uses ClanSocket asks through a prompt in the side panel. It can ask 
 
 The plugin adds a side panel to the RuneLite right-rail.
 
-![The ClanSocket side panel with the status Online, the clan name, the preset slots and one card for each stream](https://github.com/osrs-clansocket/clansocket-plugin/wiki/screenshots/plugin-active.png)
+![The ClanSocket side panel at version 1.2.0 with the status Online, the clan name, the preset slots, three disabled cards and two active ones](https://github.com/osrs-clansocket/clansocket-plugin/wiki/screenshots/panel-header-presets-cards.png)
 
 - **Header**: connection state (Online, Waiting for a login, Reconnect, Offline), your clan, and a reset button for the per-account event counters.
 - **Presets**: Manual or Clan mode toggle, plus 7 save slots.
@@ -29,7 +29,7 @@ The plugin adds a side panel to the RuneLite right-rail.
 - **Approved sites**: each site you approved for your own data, with its end date and a STOP button.
 - **Footer**: links to clansocket.com and the GitHub repo.
 
-When a site asks for your own data, asks your clan for access, or asks to verify your name, a green-pulsing banner appears above the cards with confirm and reject buttons and a countdown. A rejected or unanswered request gives nothing away.
+When a site asks for your own data, asks your clan for access, or asks to verify your name, a green-pulsing banner appears above the cards with confirm and reject buttons and a countdown. A rejected or expired request grants no access.
 
 A request for your own data reads:
 
@@ -53,7 +53,7 @@ All other settings live in the side panel.
 
 When the plugin is enabled and you are logged in, events flow over a single WebSocket connection as per-tick batches:
 
-**Your clan, with no switch.** This part needs a clan, and a site you approved for yourself never receives it. The roster with each member's name, rank and join date, and the clan's rank titles. Both leave when you log in and when they change.
+**Your clan, with no switch.** This part needs a clan, and a site you approved for yourself never receives it. The roster with each member's name, rank and join date, and the clan's rank titles. Both are sent at login and whenever they change.
 
 **Game telemetry, your character only:**
 
@@ -93,7 +93,7 @@ Five layers of control:
 - **A prompt for each data request.** A site you or your clan approved can ask for your data, also of a stream you turned off. The prompt names the streams and the time, at most 5 minutes. Nothing leaves for it until you confirm, and STOP in the panel ends it.
 - **No storage at the relay.** The relay passes events through memory and keeps none of them. It collects the answer to a data request in memory until that request ends. A site you or your clan approved holds what it received, under its own privacy policy: ask that site to see, export or delete your data.
 
-Location streams your real-time position to the sites you or your clan approved while you are logged in. The explicit YES/NO consent dialog fires when you select the Location card to turn it back on. Location stays off while the dialog is open and turns on only after YES. In Clan mode the same dialog appears when your clan's settings turn Location on. A preset you load yourself turns Location on without a dialog. On a fresh install no dialog appears; Location streams from the moment you log in. To gate this before any coords leave your client, toggle Location off from the panel right after install and re-enable when you are ready.
+Location sends your real-time position to the sites you or your clan approved while you are logged in. Turning the Location card back on opens a YES/NO dialog, and Location stays off until you choose YES. Your clan's settings turning Location on in Clan mode open the same dialog. Two paths skip it: a preset you load yourself, and a fresh install, where Location is on from your first login. To keep your position private from the start, turn the Location card off right after installing.
 
 For the full privacy model, see [Privacy overview](https://github.com/osrs-clansocket/clansocket-plugin/wiki/Privacy-Overview) and [Data rights](https://github.com/osrs-clansocket/clansocket-plugin/wiki/Data-Rights) in the wiki, and the relay's policy at [clansocket.com](https://clansocket.com/#privacy).
 

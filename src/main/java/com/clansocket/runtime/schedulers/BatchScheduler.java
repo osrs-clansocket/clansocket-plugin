@@ -13,10 +13,8 @@ import javax.inject.Singleton;
 
 import com.clansocket.core.constants.SocketConstants;
 import com.clansocket.core.rules.BatchRule;
-import com.clansocket.core.types.MessageTypes;
+import com.clansocket.runtime.coordinators.ConsumerCoordinator;
 import com.clansocket.runtime.queues.SocketQueue;
-import com.clansocket.runtime.state.ConsumerState;
-import com.clansocket.runtime.state.LoginState;
 import com.clansocket.runtime.writers.BatchWriter;
 
 import lombok.extern.slf4j.Slf4j;
@@ -31,11 +29,9 @@ public class BatchScheduler
 	@Inject
 	private ScheduledExecutorService executor;
 	@Inject
-	private LoginState logins;
-	@Inject
 	private BatchWriter writer;
 	@Inject
-	private ConsumerState consumers;
+	private ConsumerCoordinator consumers;
 	private WebSocket numbered;
 	private WebSocket draining;
 	private WebSocket drained;
@@ -49,19 +45,19 @@ public class BatchScheduler
 				listApprovals(open.get());
 				return;
 			}
-			logins.stamp(payload);
+			consumers.stamp(payload);
 			if (!BatchRule.isBatch(payload))
 			{
 				offer(payload, open.get());
 				return;
 			}
-			if (logins.names(payload))
+			if (consumers.names(payload))
 			{
 				drained = null;
 				draining = null;
 			}
 			writer.parts(payload).forEach(part -> offer(part, open.get()));
-			logins.endsWith(payload);
+			consumers.endsWith(payload);
 		});
 	}
 
@@ -69,14 +65,8 @@ public class BatchScheduler
 	{
 		if (open != null)
 		{
-			send(new MessageTypes(SocketConstants.WS_TYPE_PLAYER_GRANTS, SocketConstants.WS_FIELD_GRANT_IDS,
-			        consumers.grantIds(), SocketConstants.FIELD_ACCOUNT, consumers.account()), open);
+			writer.write(open, consumers.approvals());
 		}
-	}
-
-	private void send(final MessageTypes frame, final WebSocket open)
-	{
-		writer.write(open, frame);
 	}
 
 	public void drainAndArm(final WebSocket target, final Supplier<WebSocket> open)
@@ -149,7 +139,7 @@ public class BatchScheduler
 
 	private void offer(final Object payload, final WebSocket open)
 	{
-		if (!logins.covers(payload))
+		if (!consumers.covers(payload))
 		{
 			drained = null;
 		}
@@ -159,11 +149,21 @@ public class BatchScheduler
 			return;
 		}
 		number(open);
-		if (BatchRule.identifies(payload) && !consumers.services().isEmpty())
+		if (BatchRule.identifies(payload) && consumers.isApproved())
 		{
 			listApprovals(open);
 		}
-		writer.write(open, drained == open ? queue.frame(payload) : queue.frameAhead(payload));
+		final Object frame = drained == open ? queue.frame(payload) : queue.frameAhead(payload);
+		if (!writer.write(open, frame) && frame == payload)
+		{
+			retain(payload);
+		}
+	}
+
+	private void retain(final Object payload)
+	{
+		drained = null;
+		queue.offer(payload);
 	}
 
 	private void hold(final WebSocket target, final boolean paused, final Supplier<WebSocket> open)
@@ -202,7 +202,16 @@ public class BatchScheduler
 				drainLater(target, open);
 				return;
 			}
-			writer.write(target, queue.poll());
+			final Object frame = queue.poll();
+			if (!writer.write(target, frame))
+			{
+				if (!BatchRule.isBatch(frame))
+				{
+					retain(frame);
+				}
+				draining = null;
+				return;
+			}
 			left -= cost;
 		}
 		draining = null;
@@ -212,13 +221,13 @@ public class BatchScheduler
 	private Object next()
 	{
 		Object head = queue.peek();
-		while (head != null && (!logins.covers(head) || BatchRule.isTelemetry(head) && consumers.isAlone()))
+		while (head != null && consumers.hasNone(head))
 		{
-			if (!logins.covers(head) && logins.isPresent(head))
+			if (consumers.waits(head))
 			{
 				return null;
 			}
-			log.debug("ClanSocket WS released a message of a former login or with no receiver");
+			log.debug("ClanSocket WS released a message of a former login, with no receiver or of an ended request");
 			queue.drop();
 			head = queue.peek();
 		}

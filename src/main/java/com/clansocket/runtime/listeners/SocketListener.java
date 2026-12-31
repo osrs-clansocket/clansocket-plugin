@@ -27,6 +27,11 @@ public final class SocketListener extends WebSocketListener
 	@Override
 	public void onOpen(final WebSocket webSocket, final Response response)
 	{
+		if (!socket.isCurrent(webSocket))
+		{
+			log.debug("ClanSocket WS opened a socket that is no longer current");
+			return;
+		}
 		log.info("ClanSocket WS connected to {}", socket.getEndpoint());
 		socket.handleOpen();
 	}
@@ -34,6 +39,11 @@ public final class SocketListener extends WebSocketListener
 	@Override
 	public void onMessage(final WebSocket webSocket, final String text)
 	{
+		if (!socket.isCurrent(webSocket))
+		{
+			log.debug("ClanSocket WS dropped a message from a socket that is no longer current");
+			return;
+		}
 		messages.onMessage(socket, webSocket, text);
 	}
 

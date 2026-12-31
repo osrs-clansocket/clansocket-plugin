@@ -9,6 +9,7 @@ import javax.inject.Singleton;
 
 import com.clansocket.presentation.emitters.ChatEmitter;
 import com.clansocket.runtime.state.ConnectionState;
+import com.clansocket.runtime.state.ConsumerState;
 import com.clansocket.runtime.registries.ConnectionRegistry;
 import com.clansocket.runtime.schedulers.BatchScheduler;
 import com.clansocket.runtime.schedulers.ConnectionScheduler;
@@ -41,6 +42,8 @@ public class SocketAdapter
 	private BatchScheduler sender;
 	@Inject
 	private MessageListener messages;
+	@Inject
+	private ConsumerState consumers;
 	@Getter
 	private volatile String endpoint;
 	private volatile boolean shouldBeConnected;
@@ -51,9 +54,15 @@ public class SocketAdapter
 		return ws != null;
 	}
 
+	public synchronized boolean isCurrent(final WebSocket candidate)
+	{
+		return candidate != null && candidate == ws;
+	}
+
 	public synchronized void connect(final String target)
 	{
 		this.endpoint = target;
+		consumers.servedBy(target);
 		this.shouldBeConnected = true;
 		reconnectScheduler.reset();
 		connection.markConnecting(target);
@@ -63,6 +72,7 @@ public class SocketAdapter
 	public synchronized void aimAt(final String target)
 	{
 		endpoint = target;
+		consumers.servedBy(target);
 		connection.markWaiting(target);
 	}
 
